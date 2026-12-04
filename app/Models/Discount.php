@@ -18,6 +18,7 @@ class Discount extends Model
         'starts_at',
         'ends_at',
     ];
+    
     protected $casts = [
         'name' => 'string',
         'value' => 'float',
@@ -27,13 +28,21 @@ class Discount extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
     ];
-    public function brand(){
+    public function brand()
+    {
         return $this->belongsTo(Brand::class);
     }
-    public function category(){
+    public function category()
+    {
         return $this->belongsTo(Category::class);
     }
-    public function products(){
-        return $this->belongsTo(Product::class);
+    
+    public function products()
+    {
+        return $this->belongsToMany(
+            Product::class,
+            'discount_product'
+        );
     }
+   
 }

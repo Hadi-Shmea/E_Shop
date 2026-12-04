@@ -9,12 +9,18 @@ return new class extends Migration {
     {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 150);
+
+            $table->string('name', 40);
+            $table->text('description')->nullable();
             $table->string('slug', 255)->unique();
             $table->foreignId('parent_id')->nullable()->constrained('categories')->nullOnDelete();
+            $table->string('image_url')->nullable();
+            $table->unsignedInteger('order')->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->softDeletes();
             $table->timestamps();
 
-            $table->index('parent_id');
+            $table->index(['is_active', 'order']);
         });
     }
 

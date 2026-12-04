@@ -10,12 +10,14 @@ return new class extends Migration {
         Schema::create('product_variants', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('color_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('size_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('color_id')->constrained();
+            $table->foreignId('size_id')->constrained();
+            $table->string('sku', 100)->unique()->nullable();
             $table->integer('stock')->default(0);
             $table->decimal('price', 10, 2);
+            $table->softDeletes();
             $table->timestamps();
-            $table->index(['color_id', 'size_id']);
+            $table->index(['product_id', 'color_id', 'size_id']);
         });
     }
 

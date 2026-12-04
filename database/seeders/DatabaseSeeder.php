@@ -6,23 +6,14 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-       $this->call([
-        UserSeeder::class,
-        CategorySeeder::class,
-        BrandSeeder::class,
-        ColorSeeder::class,
-        SizeSeeder::class,
-        ProductSeeder::class,
-        ProductVariantSeeder::class,
-        DiscountSeeder::class,
-        OrderSeeder::class,
-        OrderItemSeeder::class,
-        SaleSeeder::class,  
-    ]);
-}
+        // استدعاء ملفات التفريغ بالترتيب المحمي والصحيح لمنع أخطاء العلاقات
+        $this->call([
+            UserSeeder::class,       
+            CatalogSeeder::class,    
+            ProductSeeder::class,    
+            OrderSeeder::class,      
+        ]);
+    }
 }

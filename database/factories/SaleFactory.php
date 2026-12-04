@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
-use App\Models\Sale;
+use App\Models\Discount;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductVariant;
-use App\Models\Discount;
+use App\Models\Sale;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 class SaleFactory extends Factory
 {
@@ -16,41 +16,40 @@ class SaleFactory extends Factory
 
     public function definition(): array
     {
-        $order = Order::inRandomOrder()->first();
-        if (!$order) {
-            // If there are no orders, create a fake one
-            $order = Order::factory()->create();
-        }
+        // 🚀 حل ذكي وبديل يضمن تتابع البيانات المالية المحاسبية بدون أي ثغرات أو انهيارات
+        $orderItem = OrderItem::inRandomOrder()->first() ?? OrderItem::factory()->create();
 
-        $orderItem = OrderItem::where('order_id', $order->id)->inRandomOrder()->first();
-        if (!$orderItem) {
-            // Fallback if no order items exist
-            $product = Product::inRandomOrder()->first() ?? Product::factory()->create();
-            $orderItem = OrderItem::factory()->create([
-                'product_id' => $product->id,
-                'price' => $this->faker->randomFloat(2, 50, 500),
-                'quantity' => $this->faker->numberBetween(1, 5),
-            ]);
-        }
+        $product = Product::find($orderItem->product_id);
 
-        $product = Product::find($orderItem->product_id) ?? Product::factory()->create();
-        $variant = ProductVariant::where('product_id', $product->id)->inRandomOrder()->first() 
-                    ?? ProductVariant::factory()->create(['product_id' => $product->id]);
+        // قراءة الـ variant_id من عنصر الطلب الأصلي (قد يكون null إذا كان المنتج بسيطاً)
+        $variantId = $orderItem->product_variant_id;
 
-        $discount = rand(0, 1) ? Discount::inRandomOrder()->first() : null;
-        $discountAmount = $discount ? $this->faker->randomFloat(2, 5, 50) : 0;
+        // ربط الخصم: جلب خصم عشوائي نشط، أو تركه null بنسبة 50%
+        $discount = $this->faker->boolean(50) ? (Discount::inRandomOrder()->first() ?? Discount::factory()->active()->create()) : null;
 
-        $finalPrice = max(0, $orderItem->price - $discountAmount); // never negative
+        // حساب قيمة الخصم المالي المطبق على هذه البيعة بالتحديد
+        $discountAmount = $discount ? $this->faker->randomFloat(2, 5, 30) : 0.00;
 
         return [
             'order_item_id' => $orderItem->id,
             'product_id' => $product->id,
-            'product_variant_id' => $variant->id,
+            'product_variant_id' => $variantId, // يدعم القيمة الفارغة للمنتجات البسيطة بسلاسة
+
             'quantity' => $orderItem->quantity,
-            'price' => $orderItem->price,
+            'price' => $orderItem->price, // السعر الأصلي للقطعة الواحدة وقت الشراء
+
             'discount_id' => $discount?->id,
             'discount_amount' => $discountAmount,
-            'final_price' => $finalPrice,
+
+            // 🧮 إصلاح المعادلة المحاسبية: الصافي النهائي للمبيعات = (سعر القطعة * الكمية) - إجمالي الخصم
+            'final_price' => function (array $attributes) {
+                $grossTotal = $attributes['price'] * $attributes['quantity'];
+                return max(0.00, $grossTotal - $attributes['discount_amount']);
+            },
+
+            // مزامنة تاريخ البيعة مع تاريخ إنشاء الفاتورة الأصلية لتبدو الرسوم البيانية حقيقية ومترابطة زمنياً
+            'created_at' => $orderItem->created_at,
+            'updated_at' => $orderItem->created_at,
         ];
     }
 }

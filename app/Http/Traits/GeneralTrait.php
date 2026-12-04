@@ -7,7 +7,7 @@ trait GeneralTrait
 
     public function apiResponse($data=null, bool $status = true, $message=null, $statusCode = 200)
     {
-        $array=[
+        $array=[ 
             'data' =>$data,
             'status' => $status ,
             'message' => $message,

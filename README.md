@@ -25,6 +25,54 @@ Laravel is a PHP web application framework with expressive, elegant syntax. It s
 
 Laravel is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 
+### 📡 Dashboard API Routes (`routes/api.php`)
+
+Dashboard/admin UI routes are wired at the API layer.  
+Controller methods are intentionally left for manual implementation.
+
+#### Dashboard
+
+- `GET /api/dashboard/overview`
+- `GET /api/dashboard/sales-target`
+- `GET /api/dashboard/sales-this-year`
+- `GET /api/dashboard/customer-growth`
+- `GET /api/dashboard/popular-products`
+
+#### Customers
+
+- `GET /api/customers`
+- `POST /api/customers/search`
+- `POST /api/customers`
+- `GET /api/customers/{customer}`
+- `PUT /api/customers/{customer}`
+- `DELETE /api/customers/{customer}`
+
+#### Orders / Transactions
+
+- `GET /api/orders`
+- `POST /api/orders/search`
+- `GET /api/orders/stats`
+- `POST /api/orders`
+- `GET /api/orders/{order}`
+- `PUT /api/orders/{order}`
+- `DELETE /api/orders/{order}`
+
+#### Products
+
+- `GET /api/dashboard/products`
+- `POST /api/dashboard/products/search`
+- `POST /api/dashboard/products`
+- `GET /api/dashboard/products/{product}`
+- `PUT /api/dashboard/products/{product}`
+- `DELETE /api/dashboard/products/{product}`
+
+#### Product form helpers
+
+- `GET /api/categories`
+- `POST /api/categories`
+- `GET /api/brands`
+- `POST /api/brands`
+
 ---
 
 ## 💻 Frontend (Next.js)

@@ -13,7 +13,7 @@ class ColorController extends Controller
      */
     public function index()
     {
-        //
+        return Color::orderBy('name', 'asc')->get();
     }
 
     /**

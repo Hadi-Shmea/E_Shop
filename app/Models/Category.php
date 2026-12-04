@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'name',
         'slug',
@@ -17,7 +19,10 @@ class Category extends Model
         'slug' => 'string',
         'parent_id' => 'integer',
     ];
-
+    public function discounts()
+    {
+        return $this->hasMany(Discount::class, 'category_id');
+    }
     public function parent()
     {
         return $this->belongsTo(Category::class, 'parent_id');

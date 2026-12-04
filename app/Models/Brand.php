@@ -16,7 +16,11 @@ class Brand extends Model
         'name' => 'string',
         'slug' => 'string',
     ];
-    
+
+    public function discounts()
+    {
+        return $this->hasMany(Discount::class, 'brand_id');
+    }
 
     public function products()
     {

@@ -14,6 +14,7 @@ class Order extends Model
         'shipping_status',
         'payment_status',
         'payment_method',
+        'shipping_address',
     ];
     protected $casts = [
         'user_id' => 'integer',
@@ -30,6 +31,8 @@ class Order extends Model
     }
     public function getTotalAttribute()
     {
-        return $this->order_items->sum('price' - 'discount');
+        return $this->order_items->sum(function (OrderItem $item) {
+            return $item->subtotal;
+        });
     }
 }
