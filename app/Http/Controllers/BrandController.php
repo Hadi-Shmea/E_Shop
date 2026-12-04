@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Http\Requests\StoreBrandRequest;
 use App\Http\Requests\UpdateBrandRequest;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use App\Http\Controllers\ProductController;
 
 class BrandController extends Controller
 {
@@ -13,7 +17,7 @@ class BrandController extends Controller
      */
     public function index()
     {
-        //
+        return Brand::orderBy('name', 'asc')->get();
     }
 
     /**
@@ -21,21 +25,38 @@ class BrandController extends Controller
      */
     public function create()
     {
-        //
+       // 
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreBrandRequest $request)
+    public function store(request $request)
     {
-        //
+        try {
+            $validator = Validator::make($request->all(),[
+                'name' => 'required|ْstring|max:55',
+            ]);
+            if($validator->fails()){
+                return $this->requiredField($validator->errors(), 422);
+            }
+            $slug = new ProductController();
+            $brand_slug= $slug->generateUniqueSlug($request->name, Brand::class);
+            $brand = Brand::create([
+                'name' => $request->name,
+                'slug' => $brand_slug,
+            ]);
+            return $this->successResponse('Brand created successfully')->with('id',$brand->id);
+        } catch (\Exception $e) {
+            return $this->apiResponse(null, false, $e->getMessage(), 422);
+        }
+
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Brand $brand)
+    public function show(request $brand)
     {
         //
     }
@@ -43,7 +64,7 @@ class BrandController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Brand $brand)
+    public function edit(request $brand)
     {
         //
     }
@@ -51,7 +72,7 @@ class BrandController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateBrandRequest $request, Brand $brand)
+    public function update(request $request, Brand $brand)
     {
         //
     }
@@ -59,7 +80,7 @@ class BrandController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Brand $brand)
+    public function destroy(request $brand)
     {
         //
     }

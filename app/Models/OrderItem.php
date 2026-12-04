@@ -15,6 +15,7 @@ class OrderItem extends Model
         'quantity',
         'price',
         'discount',
+        'subtotal',
     ];
     protected $casts = [
         'order_id' => 'integer',
@@ -23,6 +24,7 @@ class OrderItem extends Model
         'quantity' => 'integer',
         'price' => 'float',
         'discount' => 'float',
+        'subtotal' => 'float',
     ];
     public function order()
     {

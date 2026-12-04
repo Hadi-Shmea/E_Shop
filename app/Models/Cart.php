@@ -10,10 +10,12 @@ class Cart extends Model
     use HasFactory;
     protected $fillable = [
         'user_id',
+        'session_id',
         'status',
     ];
     protected $casts = [
         'user_id' => 'integer',
+        'session_id' => 'string',
         'status' => 'string',
     ];
     public function user(){

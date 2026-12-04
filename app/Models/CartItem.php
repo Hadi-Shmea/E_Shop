@@ -13,14 +13,12 @@ class CartItem extends Model
         'product_id',
         'product_variant_id',
         'quantity',
-        'price',
     ];
     protected $casts = [
         'cart_id' => 'integer',
         'product_id' => 'integer',
         'product_variant_id' => 'integer',
         'quantity' => 'integer',
-        'price' => 'float',
     ];
     public function cart(){
         return $this->belongsTo(Cart::class);

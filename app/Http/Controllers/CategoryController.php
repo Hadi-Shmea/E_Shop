@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use App\Http\Controllers\ProductController;
 
 class CategoryController extends Controller
 {
@@ -13,7 +17,7 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        //
+        return Category::orderBy('name', 'asc')->get();
     }
 
     /**
@@ -27,9 +31,26 @@ class CategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCategoryRequest $request)
+    public function store(request $request)
     {
-        //
+        try {
+            $validator = Validator::make($request->all(),[
+                'name' => 'required|string|max:55',
+            ]);
+            if($validator->fails()){
+                return $this->requiredField($validator->errors(), 422);
+            }
+            $slug = new ProductController();
+            $category_slug= $slug->generateUniqueSlug($request->name, Category::class);
+            $category = Category::create([
+                'name' => $request->name,
+                'slug' => $category_slug,
+            ]);
+            dd('hadi');
+            return $this->successResponse('Category created successfully')->with('id',$category->id);
+        } catch (\Exception $e) {
+            return $this->apiResponse(null, false, $e->getMessage(), 422);
+        }
     }
 
     /**

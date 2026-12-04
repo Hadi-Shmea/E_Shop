@@ -10,18 +10,20 @@ return new class extends Migration {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             $table->string('name', 255);
-            $table->string('slug', 255)->unique();
-            $table->text('description')->nullable();
             $table->decimal('price', 10, 2);
-            $table->integer('stock')->default(0);
-            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
+            $table->string('slug', 255)->unique();
+            $table->foreignId('category_id')->constrained()->restrictOnDelete();
             $table->foreignId('brand_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('sku', 100)->unique()->nullable();
+            $table->text('description')->nullable();
+            $table->decimal('sale_price', 10, 2)->nullable(); 
+            $table->boolean('is_active')->default(true);
+            $table->boolean('is_featured')->default(false);
+            $table->softDeletes();
             $table->timestamps();
-
-            $table->index('name');
-            $table->index('category_id');
-            $table->index('brand_id');
             $table->index('price');
+            $table->index(['is_active', 'is_featured']);
+            $table->fullText(['name', 'description']);
         });
     }
 

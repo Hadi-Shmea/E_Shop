@@ -9,8 +9,9 @@ return new class extends Migration {
     {
         Schema::create('colors', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 50);
-            $table->string('hex_code', 7)->nullable();
+            $table->string('name', 50)->unique();
+            $table->char('hex_code', 7)->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

@@ -10,11 +10,13 @@ return new class extends Migration {
         Schema::create('brands', function (Blueprint $table) {
             $table->id();
             $table->string('name', 150)->unique();
+            $table->text('description')->nullable();
             $table->string('slug', 255)->unique();
             $table->string('logo_url')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->softDeletes();
             $table->timestamps();
-
-            $table->index('name');
+            $table->index('is_active');
         });
     }
 
